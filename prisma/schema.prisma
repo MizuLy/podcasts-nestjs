@@ -17,7 +17,25 @@ model Podcast {
   title String
   createdAt DateTime @default(now())
 
+  episodes Episode[]
+
   @@index([title])
   @@index([createdAt])
   @@map("podcasts")
+}
+
+model Episode {
+  id  String @id @default(uuid())
+  name String
+  description String?
+  audioUrl String
+  duration Int // in second
+  featured Boolean @default(false)
+  createdAt DateTime @default(now())
+
+  podcastId String
+  podcast Podcast @relation(fields: [podcastId], references: [id], onDelete: Cascade)
+
+  @@index([podcastId])
+  @@map("episodes")
 }

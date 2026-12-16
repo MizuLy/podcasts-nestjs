@@ -1,15 +1,35 @@
-import { Type } from 'class-transformer';
-import { IsBoolean, IsDate, IsOptional, IsString } from 'class-validator';
+import {
+  IsBoolean,
+  IsInt,
+  IsNotEmpty,
+  IsOptional,
+  IsString,
+  IsUUID,
+  Min,
+} from 'class-validator';
 
-export class CreateEpisode {
+export class CreateEpisodeDto {
   @IsString()
+  @IsNotEmpty()
   name: string;
+
+  @IsString()
+  @IsOptional()
+  description?: string;
+
+  @IsString()
+  @IsNotEmpty()
+  audioUrl: string;
+
+  @IsInt()
+  @Min(1)
+  duration: number; // in second
 
   @IsBoolean()
   @IsOptional()
   featured: boolean;
 
-  @IsDate()
-  @Type()
-  publishedAt: Date;
+  @IsUUID()
+  @IsNotEmpty()
+  podcastId: string;
 }

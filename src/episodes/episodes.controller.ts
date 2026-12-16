@@ -2,58 +2,63 @@ import {
   Body,
   Controller,
   DefaultValuePipe,
+  Delete,
   Get,
-  HttpException,
+  HttpCode,
   HttpStatus,
   Param,
+  ParseBoolPipe,
   ParseIntPipe,
+  Patch,
   Post,
   Query,
   UseGuards,
   ValidationPipe,
 } from '@nestjs/common';
 import { EpisodesService } from './episodes.service.js';
-import { ConfigService } from '../config/config.service.js';
 import { IsPositivePipe } from '../pipes/is-positive.pipe.js';
 import { ApiKeyGuard } from '../guards/api-key.guard.js';
+import { CreateEpisodeDto } from './dto/create-episode.dto.js';
+import { UpdateEpisodeDto } from './dto/update-episode.dto.js';
 
 // @UseGuards(ApiKeyGuard) FOR GLOBAL GUARD
 @Controller('episodes')
 export class EpisodesController {
-  constructor(
-    private episodeService: EpisodesService,
-    private configService: ConfigService,
-  ) {}
+  constructor(private readonly episodeService: EpisodesService) {}
+
+  // @UseGuards(ApiKeyGuard) // USE FOR A SPECIFIC HANDLER OR USE IT GLOBALLY FOR EPISODE
+  @Post()
+  create(@Body(ValidationPipe) dto: CreateEpisodeDto) {
+    return this.episodeService.create(dto);
+  }
 
   @Get()
   findAll(
-    @Query('sort') sort: 'asc' | 'desc' = 'desc',
-    @Query('limit', new DefaultValuePipe(100), ParseIntPipe, IsPositivePipe)
+    @Query('limit', new DefaultValuePipe(50), ParseIntPipe, IsPositivePipe)
     limit: number,
+    @Query('page', new DefaultValuePipe(1), ParseIntPipe, IsPositivePipe)
+    page: number,
+    @Query('sort')
+    sort: 'asc' | 'desc' = 'desc',
+    @Query('featured', new ParseBoolPipe({ optional: true }))
+    featured?: boolean,
   ) {
-    return this.episodeService.findAll(sort);
-  }
-
-  @Get('featured')
-  findFeatured() {
-    return this.episodeService.findFeatured();
+    return this.episodeService.findAll(limit, page, sort, featured);
   }
 
   @Get(':id')
   async findOne(@Param('id') id: string) {
-    console.log(id);
-    const episode = await this.episodeService.findOne(id);
-    if (!episode) {
-      throw new HttpException('episode not found', HttpStatus.NOT_FOUND);
-    }
-
-    return episode;
+    return this.episodeService.findOne(id);
   }
 
-  @UseGuards(ApiKeyGuard) // USE FOR A SPECIFIC HANDLER OR USE IT GLOBALLY FOR EPISODE
-  @Post()
-  create(@Body(ValidationPipe) input: any) {
-    console.log(input);
-    return this.episodeService.create(input);
+  @Patch(':id')
+  async update(@Param('id') id: string, @Body() dto: UpdateEpisodeDto) {
+    return this.episodeService.update(id, dto);
+  }
+
+  @Delete(':id')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  remove(@Param('id') id: string) {
+    return this.episodeService.remove(id);
   }
 }
