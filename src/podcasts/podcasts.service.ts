@@ -8,7 +8,7 @@ export class PodcastsService {
   constructor(private readonly prisma: PrismaService) {}
 
   async create(dto: CreatePodcastDto) {
-    return await this.prisma.podcast.create({ data: dto });
+    return this.prisma.podcast.create({ data: dto });
   }
 
   async findAll(limit = 50, page = 1, sort: 'asc' | 'desc' = 'desc') {
@@ -30,7 +30,7 @@ export class PodcastsService {
     const exist = await this.prisma.podcast.findUnique({ where: { id } });
     if (!exist) throw new NotFoundException('Podcast not found');
 
-    return await this.prisma.podcast.update({
+    return this.prisma.podcast.update({
       where: { id },
       data: dto,
     });
@@ -40,6 +40,6 @@ export class PodcastsService {
     const exist = await this.prisma.podcast.findUnique({ where: { id } });
     if (!exist) throw new NotFoundException('Podcast not found');
 
-    return await this.prisma.podcast.delete({ where: { id } });
+    return this.prisma.podcast.delete({ where: { id } });
   }
 }
