@@ -1,26 +1,45 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { CreatePodcastDto } from './dto/create-podcast.dto.js';
 import { UpdatePodcastDto } from './dto/update-podcast.dto.js';
+import { PrismaService } from '../prisma/prisma.service.js';
 
 @Injectable()
 export class PodcastsService {
-  create(createPodcastDto: CreatePodcastDto) {
-    return 'This action adds a new podcast';
+  constructor(private readonly prisma: PrismaService) {}
+
+  async create(dto: CreatePodcastDto) {
+    return await this.prisma.podcast.create({ data: dto });
   }
 
-  findAll() {
-    return `This action returns all podcasts`;
+  async findAll(limit = 50, page = 1, sort: 'asc' | 'desc' = 'desc') {
+    return this.prisma.podcast.findMany({
+      take: limit,
+      skip: (page - 1) * limit,
+      orderBy: { createdAt: sort },
+    });
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} podcast`;
+  async findOne(id: string) {
+    const result = await this.prisma.podcast.findUnique({ where: { id } });
+
+    if (!result) throw new NotFoundException('Podcast not found');
+    return result;
   }
 
-  update(id: number, updatePodcastDto: UpdatePodcastDto) {
-    return `This action updates a #${id} podcast`;
+  async update(id: string, dto: UpdatePodcastDto) {
+    const exist = await this.prisma.podcast.findUnique({ where: { id } });
+    if (!exist) throw new NotFoundException('Podcast not found');
+
+    return await this.prisma.podcast.update({
+      where: { id },
+      data: dto,
+    });
   }
 
-  remove(id: number) {
-    return `This action removes a #${id} podcast`;
+  async remove(id: string) {
+    const exist = await this.prisma.podcast.findUnique({ where: { id } });
+    if (!exist) throw new NotFoundException('Podcast not found');
+
+    return await this.prisma.podcast.delete({ where: { id } });
   }
 }
