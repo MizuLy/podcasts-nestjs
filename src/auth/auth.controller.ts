@@ -9,7 +9,7 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { AuthService } from './auth.service.js';
-import { AuthPayloadDto } from './auth.dto.js';
+import { AuthPayloadDto } from './dto/auth.dto.js';
 import { LocalGuard } from '../guards/local.guard.js';
 import type { Request } from 'express';
 import { JwtAuthGuard } from '../guards/jwt.guard.js';

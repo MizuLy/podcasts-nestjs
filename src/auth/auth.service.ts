@@ -4,7 +4,7 @@ import {
   Injectable,
   UnauthorizedException,
 } from '@nestjs/common';
-import { AuthPayloadDto } from './auth.dto.js';
+import { AuthPayloadDto } from './dto/auth.dto.js';
 import { JwtService } from '@nestjs/jwt';
 
 const fakeUsers = [
