@@ -11,6 +11,7 @@ import {
   DefaultValuePipe,
   HttpCode,
   HttpStatus,
+  ParseUUIDPipe,
 } from '@nestjs/common';
 import { PodcastsService } from './podcasts.service.js';
 import { CreatePodcastDto } from './dto/create-podcast.dto.js';
@@ -30,7 +31,7 @@ export class PodcastsController {
   findAll(
     @Query(
       'limit',
-      new DefaultValuePipe(50) /* supplies 50 datas when no query param */,
+      new DefaultValuePipe(20) /* supplies 20 datas when no query param */,
       ParseIntPipe,
       IsPositivePipe,
     )
@@ -40,6 +41,17 @@ export class PodcastsController {
     @Query('sort') sort: 'asc' | 'desc' = 'desc',
   ) {
     return this.podcastsService.findAll(limit, page, sort);
+  }
+
+  @Get(':id/episodes')
+  findEpisodes(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Query('limit', new DefaultValuePipe(20), ParseIntPipe, IsPositivePipe)
+    limit: number,
+    @Query('page', new DefaultValuePipe(1), ParseIntPipe, IsPositivePipe)
+    page: number,
+  ) {
+    return this.podcastsService.findEpisodes(id, limit, page);
   }
 
   @Get(':id')

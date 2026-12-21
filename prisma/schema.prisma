@@ -1,8 +1,3 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Get a free hosted Postgres database in seconds: `npx create-db`
-
 generator client {
   provider = "prisma-client"
   output   = "../src/generated/prisma"
@@ -12,30 +7,56 @@ datasource db {
   provider = "postgresql"
 }
 
+model User {
+  id           String   @id @default(uuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+
+  podcasts Podcast[]
+
+  @@map("users")
+}
+
 model Podcast {
-  id  String  @id @default(uuid())
-  title String
+  id        String   @id @default(uuid())
+  title     String
   createdAt DateTime @default(now())
 
+  ownerId  String?
+  owner    User?     @relation(fields: [ownerId], references: [id])
   episodes Episode[]
+  topics   Topic[]
 
-  @@index([title])
+  @@index([ownerId])
   @@index([createdAt])
   @@map("podcasts")
 }
 
 model Episode {
-  id  String @id @default(uuid())
-  name String
+  id          String   @id @default(uuid())
+  name        String
   description String?
-  audioUrl String
-  duration Int // in second
-  featured Boolean @default(false)
-  createdAt DateTime @default(now())
+  audioUrl    String
+  duration    Int      // in seconds
+  featured    Boolean  @default(false)
+  playCount   Int      @default(0)
+  createdAt   DateTime @default(now())
 
   podcastId String
-  podcast Podcast @relation(fields: [podcastId], references: [id], onDelete: Cascade)
+  podcast   Podcast @relation(fields: [podcastId], references: [id], onDelete: Cascade)
 
   @@index([podcastId])
+  @@index([playCount])
   @@map("episodes")
+}
+
+model Topic {
+  id   String @id @default(uuid())
+  name String @unique
+
+  podcasts Podcast[]
+
+  @@map("topics")
 }

@@ -13,7 +13,6 @@ import {
   Post,
   Query,
   UseGuards,
-  ValidationPipe,
 } from '@nestjs/common';
 import { EpisodesService } from './episodes.service.js';
 import { IsPositivePipe } from '../pipes/is-positive.pipe.js';
@@ -28,7 +27,7 @@ export class EpisodesController {
 
   // @UseGuards(ApiKeyGuard) // USE FOR A SPECIFIC HANDLER OR USE IT GLOBALLY FOR EPISODE
   @Post()
-  create(@Body(ValidationPipe) dto: CreateEpisodeDto) {
+  create(@Body() dto: CreateEpisodeDto) {
     return this.episodeService.create(dto);
   }
 
