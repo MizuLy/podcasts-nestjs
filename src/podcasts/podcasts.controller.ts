@@ -16,7 +16,7 @@ import {
 import { PodcastsService } from './podcasts.service.js';
 import { CreatePodcastDto } from './dto/create-podcast.dto.js';
 import { UpdatePodcastDto } from './dto/update-podcast.dto.js';
-import { IsPositivePipe } from '../pipes/is-positive.pipe.js';
+import { IsPositivePipe } from '../common/pipes/is-positive.pipe.js';
 
 @Controller('podcasts')
 export class PodcastsController {

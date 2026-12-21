@@ -15,8 +15,8 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { EpisodesService } from './episodes.service.js';
-import { IsPositivePipe } from '../pipes/is-positive.pipe.js';
-import { ApiKeyGuard } from '../guards/api-key.guard.js';
+import { IsPositivePipe } from '../common/pipes/is-positive.pipe.js';
+import { ApiKeyGuard } from '../common/guards/api-key.guard.js';
 import { CreateEpisodeDto } from './dto/create-episode.dto.js';
 import { UpdateEpisodeDto } from './dto/update-episode.dto.js';
 

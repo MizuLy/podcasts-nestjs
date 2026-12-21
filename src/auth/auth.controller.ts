@@ -10,9 +10,9 @@ import {
 } from '@nestjs/common';
 import { AuthService } from './auth.service.js';
 import { AuthPayloadDto } from './dto/auth.dto.js';
-import { LocalGuard } from '../guards/local.guard.js';
+import { LocalGuard } from '../common/guards/local.guard.js';
 import type { Request } from 'express';
-import { JwtAuthGuard } from '../guards/jwt.guard.js';
+import { JwtAuthGuard } from './jwt.guard.js';
 
 @Controller('auth')
 export class AuthController {
