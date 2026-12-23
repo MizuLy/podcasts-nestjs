@@ -19,13 +19,14 @@ import { IsPositivePipe } from '../common/pipes/is-positive.pipe.js';
 import { ApiKeyGuard } from '../common/guards/api-key.guard.js';
 import { CreateEpisodeDto } from './dto/create-episode.dto.js';
 import { UpdateEpisodeDto } from './dto/update-episode.dto.js';
+import { JwtAuthGuard } from '../auth/jwt-auth.guard.js';
 
 // @UseGuards(ApiKeyGuard) FOR GLOBAL GUARD
 @Controller('episodes')
 export class EpisodesController {
   constructor(private readonly episodeService: EpisodesService) {}
 
-  // @UseGuards(ApiKeyGuard) // USE FOR A SPECIFIC HANDLER OR USE IT GLOBALLY FOR EPISODE
+  @UseGuards(JwtAuthGuard) // USE FOR A SPECIFIC HANDLER OR USE IT GLOBALLY FOR EPISODE
   @Post()
   create(@Body() dto: CreateEpisodeDto) {
     return this.episodeService.create(dto);
@@ -50,11 +51,13 @@ export class EpisodesController {
     return this.episodeService.findOne(id);
   }
 
+  @UseGuards(JwtAuthGuard)
   @Patch(':id')
   async update(@Param('id') id: string, @Body() dto: UpdateEpisodeDto) {
     return this.episodeService.update(id, dto);
   }
 
+  @UseGuards(JwtAuthGuard)
   @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
   remove(@Param('id') id: string) {

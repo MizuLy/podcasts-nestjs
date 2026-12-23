@@ -11,7 +11,8 @@ model User {
   id           String   @id @default(uuid())
   name         String
   email        String   @unique
-  passwordHash String
+  password     String
+  imageUrl     String?
   createdAt    DateTime @default(now())
 
   podcasts Podcast[]

@@ -12,16 +12,19 @@ import {
   HttpCode,
   HttpStatus,
   ParseUUIDPipe,
+  UseGuards,
 } from '@nestjs/common';
 import { PodcastsService } from './podcasts.service.js';
 import { CreatePodcastDto } from './dto/create-podcast.dto.js';
 import { UpdatePodcastDto } from './dto/update-podcast.dto.js';
 import { IsPositivePipe } from '../common/pipes/is-positive.pipe.js';
+import { JwtAuthGuard } from '../auth/jwt-auth.guard.js';
 
 @Controller('podcasts')
 export class PodcastsController {
   constructor(private readonly podcastsService: PodcastsService) {}
 
+  @UseGuards(JwtAuthGuard)
   @Post()
   create(@Body() dto: CreatePodcastDto) {
     return this.podcastsService.create(dto);
@@ -59,11 +62,13 @@ export class PodcastsController {
     return this.podcastsService.findOne(id);
   }
 
+  @UseGuards(JwtAuthGuard)
   @Patch(':id')
   update(@Param('id') id: string, @Body() dto: UpdatePodcastDto) {
     return this.podcastsService.update(id, dto);
   }
 
+  @UseGuards(JwtAuthGuard)
   @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
   remove(@Param('id') id: string) {
