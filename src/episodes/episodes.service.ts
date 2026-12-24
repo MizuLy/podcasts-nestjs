@@ -1,4 +1,8 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { CreateEpisodeDto } from './dto/create-episode.dto.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { UpdateEpisodeDto } from './dto/update-episode.dto.js';
@@ -7,13 +11,21 @@ import { UpdateEpisodeDto } from './dto/update-episode.dto.js';
 export class EpisodesService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async create(dto: CreateEpisodeDto) {
+  private async findOwned(id: string, userId: string) {
+    const episode = await this.findOne(id);
+    if (episode.ownerId !== userId)
+      throw new ForbiddenException('Unauthorized');
+  }
+
+  async create(userId: string, dto: CreateEpisodeDto) {
     const podcast = await this.prisma.podcast.findUnique({
       where: { id: dto.podcastId },
     });
     if (!podcast) throw new NotFoundException('Podcast not found');
+    if (podcast.ownerId !== userId)
+      throw new ForbiddenException('Unauthorized');
 
-    return this.prisma.episode.create({ data: dto });
+    return this.prisma.episode.create({ data: { ...dto, ownerId: userId } });
   }
 
   async findAll(
@@ -37,19 +49,14 @@ export class EpisodesService {
     return result;
   }
 
-  async update(id: string, dto: UpdateEpisodeDto) {
-    const exist = await this.prisma.episode.findUnique({ where: { id } });
-    if (!exist) throw new NotFoundException('Episode not found');
+  async update(id: string, dto: UpdateEpisodeDto, userId: string) {
+    await this.findOwned(id, userId);
 
-    return this.prisma.episode.update({
-      where: { id },
-      data: dto,
-    });
+    return this.prisma.episode.update({ where: { id }, data: dto });
   }
 
-  async remove(id: string) {
-    const exist = await this.prisma.episode.findUnique({ where: { id } });
-    if (!exist) throw new NotFoundException('Episode not found');
+  async remove(id: string, userId: string) {
+    await this.findOwned(id, userId);
 
     return this.prisma.episode.delete({ where: { id } });
   }

@@ -9,6 +9,7 @@ import {
   Param,
   ParseBoolPipe,
   ParseIntPipe,
+  ParseUUIDPipe,
   Patch,
   Post,
   Query,
@@ -20,6 +21,7 @@ import { ApiKeyGuard } from '../common/guards/api-key.guard.js';
 import { CreateEpisodeDto } from './dto/create-episode.dto.js';
 import { UpdateEpisodeDto } from './dto/update-episode.dto.js';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard.js';
+import { CurrentUser } from '../common/decorators/current-user.decorator.js';
 
 // @UseGuards(ApiKeyGuard) FOR GLOBAL GUARD
 @Controller('episodes')
@@ -28,8 +30,8 @@ export class EpisodesController {
 
   @UseGuards(JwtAuthGuard) // USE FOR A SPECIFIC HANDLER OR USE IT GLOBALLY FOR EPISODE
   @Post()
-  create(@Body() dto: CreateEpisodeDto) {
-    return this.episodeService.create(dto);
+  create(@CurrentUser() user: { id: string }, @Body() dto: CreateEpisodeDto) {
+    return this.episodeService.create(user.id, dto);
   }
 
   @Get()
@@ -53,14 +55,21 @@ export class EpisodesController {
 
   @UseGuards(JwtAuthGuard)
   @Patch(':id')
-  async update(@Param('id') id: string, @Body() dto: UpdateEpisodeDto) {
-    return this.episodeService.update(id, dto);
+  async update(
+    @CurrentUser() user: { id: string },
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: UpdateEpisodeDto,
+  ) {
+    return this.episodeService.update(id, dto, user.id);
   }
 
   @UseGuards(JwtAuthGuard)
   @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
-  remove(@Param('id') id: string) {
-    return this.episodeService.remove(id);
+  remove(
+    @CurrentUser() user: { id: string },
+    @Param('id', ParseUUIDPipe) id: string,
+  ) {
+    return this.episodeService.remove(id, user.id);
   }
 }

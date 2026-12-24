@@ -16,6 +16,7 @@ model User {
   createdAt    DateTime @default(now())
 
   podcasts Podcast[]
+  episodes Episode[]
 
   @@map("users")
 }
@@ -25,8 +26,8 @@ model Podcast {
   title     String
   createdAt DateTime @default(now())
 
-  ownerId  String?
-  owner    User?     @relation(fields: [ownerId], references: [id])
+  ownerId  String
+  owner    User     @relation(fields: [ownerId], references: [id])
   episodes Episode[]
   topics   Topic[]
 
@@ -47,6 +48,8 @@ model Episode {
 
   podcastId String
   podcast   Podcast @relation(fields: [podcastId], references: [id], onDelete: Cascade)
+  ownerId   String
+  owner     User @relation(fields: [ownerId], references: [id])
 
   @@index([podcastId])
   @@index([playCount])

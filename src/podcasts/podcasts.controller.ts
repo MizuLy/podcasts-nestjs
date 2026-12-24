@@ -19,6 +19,7 @@ import { CreatePodcastDto } from './dto/create-podcast.dto.js';
 import { UpdatePodcastDto } from './dto/update-podcast.dto.js';
 import { IsPositivePipe } from '../common/pipes/is-positive.pipe.js';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard.js';
+import { CurrentUser } from '../common/decorators/current-user.decorator.js';
 
 @Controller('podcasts')
 export class PodcastsController {
@@ -26,8 +27,8 @@ export class PodcastsController {
 
   @UseGuards(JwtAuthGuard)
   @Post()
-  create(@Body() dto: CreatePodcastDto) {
-    return this.podcastsService.create(dto);
+  create(@CurrentUser() user: { id: string }, @Body() dto: CreatePodcastDto) {
+    return this.podcastsService.create(user.id, dto);
   }
 
   @Get()
@@ -64,14 +65,23 @@ export class PodcastsController {
 
   @UseGuards(JwtAuthGuard)
   @Patch(':id')
-  update(@Param('id') id: string, @Body() dto: UpdatePodcastDto) {
-    return this.podcastsService.update(id, dto);
+  update(
+    @CurrentUser()
+    user: { id: string },
+    @Param('id', ParseUUIDPipe)
+    id: string,
+    @Body() dto: UpdatePodcastDto,
+  ) {
+    return this.podcastsService.update(id, user.id, dto);
   }
 
   @UseGuards(JwtAuthGuard)
   @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
-  remove(@Param('id') id: string) {
-    return this.podcastsService.remove(id);
+  remove(
+    @CurrentUser() user: { id: string },
+    @Param('id', ParseUUIDPipe) id: string,
+  ) {
+    return this.podcastsService.remove(id, user.id);
   }
 }

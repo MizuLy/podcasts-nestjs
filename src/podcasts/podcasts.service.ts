@@ -1,4 +1,8 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { CreatePodcastDto } from './dto/create-podcast.dto.js';
 import { UpdatePodcastDto } from './dto/update-podcast.dto.js';
 import { PrismaService } from '../prisma/prisma.service.js';
@@ -7,8 +11,14 @@ import { PrismaService } from '../prisma/prisma.service.js';
 export class PodcastsService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async create(dto: CreatePodcastDto) {
-    return this.prisma.podcast.create({ data: dto });
+  private async findOwned(id: string, userId: string) {
+    const podcast = await this.findOne(id);
+    if (podcast.ownerId !== userId)
+      throw new ForbiddenException('Unauthorized');
+  }
+
+  async create(userId: string, dto: CreatePodcastDto) {
+    return this.prisma.podcast.create({ data: { ...dto, ownerId: userId } });
   }
 
   async findAll(limit = 20, page = 1, sort: 'asc' | 'desc' = 'desc') {
@@ -68,10 +78,10 @@ export class PodcastsService {
     return result;
   }
 
-  async update(id: string, dto: UpdatePodcastDto) {
+  async update(id: string, userId: string, dto: UpdatePodcastDto) {
     // const exist = await this.prisma.podcast.findUnique({ where: { id } });
     // if (!exist) throw new NotFoundException('Podcast not found');
-    await this.findOne(id);
+    await this.findOwned(id, userId);
 
     return this.prisma.podcast.update({
       where: { id },
@@ -79,10 +89,10 @@ export class PodcastsService {
     });
   }
 
-  async remove(id: string) {
+  async remove(id: string, userId: string) {
     // const exist = await this.prisma.podcast.findUnique({ where: { id } });
     // if (!exist) throw new NotFoundException('Podcast not found');
-    await this.findOne(id);
+    await this.findOwned(id, userId);
 
     return this.prisma.podcast.delete({ where: { id } });
   }
