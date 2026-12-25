@@ -33,9 +33,10 @@ export class EpisodesService {
     page = 1,
     sort: 'asc' | 'desc' = 'desc',
     featured?: boolean,
+    ownerId?: string,
   ) {
     const take = Math.min(limit, 100);
-    const where = { featured };
+    const where = { featured, ownerId };
 
     const [data, total] = await this.prisma.$transaction([
       this.prisma.episode.findMany({

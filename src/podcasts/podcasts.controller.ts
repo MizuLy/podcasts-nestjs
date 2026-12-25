@@ -48,7 +48,7 @@ export class PodcastsController {
       new DefaultValuePipe('desc'),
       new ParseEnumPipe({ asc: 'asc', desc: 'desc' }),
     )
-    sort: 'asc' | 'desc' = 'desc',
+    sort: 'asc' | 'desc',
   ) {
     return this.podcastsService.findAll(limit, page, sort);
   }

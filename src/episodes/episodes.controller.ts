@@ -45,11 +45,12 @@ export class EpisodesController {
       new DefaultValuePipe('desc'),
       new ParseEnumPipe({ asc: 'asc', desc: 'desc' }),
     )
-    sort: 'asc' | 'desc' = 'desc',
+    sort: 'asc' | 'desc',
     @Query('featured', new ParseBoolPipe({ optional: true }))
     featured?: boolean,
+    @Query('ownerId', new ParseUUIDPipe({ optional: true })) ownerId?: string,
   ) {
-    return this.episodeService.findAll(limit, page, sort, featured);
+    return this.episodeService.findAll(limit, page, sort, featured, ownerId);
   }
 
   @Get(':id')
