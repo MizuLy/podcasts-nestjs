@@ -13,6 +13,7 @@ import {
   HttpStatus,
   ParseUUIDPipe,
   UseGuards,
+  ParseEnumPipe,
 } from '@nestjs/common';
 import { PodcastsService } from './podcasts.service.js';
 import { CreatePodcastDto } from './dto/create-podcast.dto.js';
@@ -42,7 +43,12 @@ export class PodcastsController {
     limit: number,
     @Query('page', new DefaultValuePipe(1), ParseIntPipe, IsPositivePipe)
     page: number,
-    @Query('sort') sort: 'asc' | 'desc' = 'desc',
+    @Query(
+      'sort',
+      new DefaultValuePipe('desc'),
+      new ParseEnumPipe({ asc: 'asc', desc: 'desc' }),
+    )
+    sort: 'asc' | 'desc' = 'desc',
   ) {
     return this.podcastsService.findAll(limit, page, sort);
   }
@@ -59,7 +65,7 @@ export class PodcastsController {
   }
 
   @Get(':id')
-  findOne(@Param('id') id: string) {
+  findOne(@Param('id', ParseUUIDPipe) id: string) {
     return this.podcastsService.findOne(id);
   }
 

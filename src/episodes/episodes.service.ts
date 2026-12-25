@@ -29,17 +29,28 @@ export class EpisodesService {
   }
 
   async findAll(
-    limit = 50,
+    limit = 20,
     page = 1,
     sort: 'asc' | 'desc' = 'desc',
     featured?: boolean,
   ) {
-    return this.prisma.episode.findMany({
-      take: limit,
-      skip: (page - 1) * limit,
-      where: { featured },
-      orderBy: { createdAt: sort },
-    });
+    const take = Math.min(limit, 100);
+    const where = { featured };
+
+    const [data, total] = await this.prisma.$transaction([
+      this.prisma.episode.findMany({
+        where,
+        take,
+        skip: (page - 1) * limit,
+        orderBy: { createdAt: sort },
+      }),
+      this.prisma.episode.count({ where }),
+    ]);
+
+    return {
+      data,
+      meta: { total, page, limit: take, totalPage: Math.ceil(total / take) },
+    };
   }
 
   async findOne(id: string) {

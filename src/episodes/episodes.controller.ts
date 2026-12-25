@@ -8,6 +8,7 @@ import {
   HttpStatus,
   Param,
   ParseBoolPipe,
+  ParseEnumPipe,
   ParseIntPipe,
   ParseUUIDPipe,
   Patch,
@@ -17,7 +18,6 @@ import {
 } from '@nestjs/common';
 import { EpisodesService } from './episodes.service.js';
 import { IsPositivePipe } from '../common/pipes/is-positive.pipe.js';
-import { ApiKeyGuard } from '../common/guards/api-key.guard.js';
 import { CreateEpisodeDto } from './dto/create-episode.dto.js';
 import { UpdateEpisodeDto } from './dto/update-episode.dto.js';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard.js';
@@ -36,11 +36,15 @@ export class EpisodesController {
 
   @Get()
   findAll(
-    @Query('limit', new DefaultValuePipe(50), ParseIntPipe, IsPositivePipe)
+    @Query('limit', new DefaultValuePipe(20), ParseIntPipe, IsPositivePipe)
     limit: number,
     @Query('page', new DefaultValuePipe(1), ParseIntPipe, IsPositivePipe)
     page: number,
-    @Query('sort')
+    @Query(
+      'sort',
+      new DefaultValuePipe('desc'),
+      new ParseEnumPipe({ asc: 'asc', desc: 'desc' }),
+    )
     sort: 'asc' | 'desc' = 'desc',
     @Query('featured', new ParseBoolPipe({ optional: true }))
     featured?: boolean,
@@ -49,7 +53,7 @@ export class EpisodesController {
   }
 
   @Get(':id')
-  async findOne(@Param('id') id: string) {
+  async findOne(@Param('id', ParseUUIDPipe) id: string) {
     return this.episodeService.findOne(id);
   }
 
